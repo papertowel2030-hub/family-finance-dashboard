@@ -71,7 +71,7 @@ import { requestCloudSync } from './db/sync'
 import { FitnessApp } from './fitness/FitnessApp'
 import { FitnessBoundary } from './fitness/FitnessBoundary'
 import { recentValues, searchTransactions } from './lib/activity'
-import { activeCurrencies, computeLedger, monthFlowTotals, monthTrend, spendingByCategory } from './lib/ledger'
+import { activeCurrencies, compareNewestFirst, computeLedger, monthFlowTotals, monthTrend, spendingByCategory } from './lib/ledger'
 import type {
   AppSettings,
   Bucket,
@@ -254,7 +254,7 @@ function FinanceApp() {
     [],
   )
   const transactions = useLiveQuery(
-    () => rowsInRealm(db.transactions, activeRealmId).then((rows) => rows.sort((a, b) => b.date.localeCompare(a.date))),
+    () => rowsInRealm(db.transactions, activeRealmId).then((rows) => rows.sort(compareNewestFirst)),
     [activeRealmId],
     [],
   )
