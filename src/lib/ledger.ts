@@ -215,3 +215,18 @@ function isScopedSpending(transaction: Transaction, scope: ScopeFilter) {
     scope.ownerAllowed(transaction.bucketId)
   )
 }
+
+/**
+ * History order: newest date first; within a day, the entry added last sits on
+ * top. Uses createdAt (set once on entry), so editing an entry never moves it.
+ */
+export function compareNewestFirst(
+  a: Pick<Transaction, 'date' | 'createdAt' | 'id'>,
+  b: Pick<Transaction, 'date' | 'createdAt' | 'id'>,
+): number {
+  return (
+    b.date.localeCompare(a.date) ||
+    (b.createdAt ?? '').localeCompare(a.createdAt ?? '') ||
+    b.id.localeCompare(a.id)
+  )
+}

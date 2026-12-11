@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeCurrencies, computeLedger, monthFlowTotals, monthTrend, spendingByCategory } from './ledger'
+import { activeCurrencies, compareNewestFirst, computeLedger, monthFlowTotals, monthTrend, spendingByCategory } from './ledger'
 import { monthKeysEndingAt } from '../utils/date'
 import type { Bucket, Transaction, TransactionType } from '../types'
 
@@ -233,5 +233,24 @@ describe('month insights', () => {
 
   it('walks month keys across a year boundary', () => {
     expect(monthKeysEndingAt('2026-02', 4)).toEqual(['2025-11', '2025-12', '2026-01', '2026-02'])
+  })
+})
+
+describe('compareNewestFirst', () => {
+  const row = (id: string, date: string, createdAt: string) => ({ id, date, createdAt })
+
+  it('puts newer dates first, and within a day the latest-entered entry on top', () => {
+    const rows = [
+      row('a', '2026-11-05', '2026-11-05T09:00:00.000Z'),
+      row('b', '2026-11-06', '2026-11-06T08:00:00.000Z'),
+      row('c', '2026-11-05', '2026-11-05T18:00:00.000Z'),
+      row('d', '2026-11-05', '2026-11-17T12:00:00.000Z'), // backdated, entered later
+    ]
+    expect(rows.sort(compareNewestFirst).map((r) => r.id)).toEqual(['b', 'd', 'c', 'a'])
+  })
+
+  it('is stable for identical timestamps', () => {
+    const rows = [row('x', '2026-11-05', '2026-11-05T09:00:00.000Z'), row('y', '2026-11-05', '2026-11-05T09:00:00.000Z')]
+    expect(rows.sort(compareNewestFirst).map((r) => r.id)).toEqual(['y', 'x'])
   })
 })
